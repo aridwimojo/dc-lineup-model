@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC Lineup Model - Control Guide</title>
+<style>
+ :root{--orange:#ff9900;--ink:#0b1420;--dim:#5a6b7d;--line:#dfe5ec;--green:#1f9d55;--amber:#cf9b34;--red:#db0000}
+ *{box-sizing:border-box;margin:0;font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+ body{background:#eef1f5;color:var(--ink);padding:20px;line-height:1.5}
+ .card{max-width:820px;margin:auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 30px rgba(11,20,32,.12)}
+ .hd{background:linear-gradient(135deg,#0b1420,#14273b);color:#fff;padding:24px 28px;display:flex;align-items:center;gap:16px}
+ .hd .bar{width:6px;height:52px;background:var(--orange);border-radius:4px}
+ .hd small{display:block;color:#8fa0b3;font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+ .hd h1{font-size:22px;font-weight:800;margin-top:3px}
+ .hd h1 span{color:#8fa0b3;font-weight:600;font-size:15px;display:block;margin-top:2px}
+ .body{padding:24px 28px}
+ .cta-row{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:#f7f9fb;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px}
+ .cta{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1;min-width:220px;
+   background:var(--orange);color:#111;font-weight:800;font-size:19px;text-decoration:none;padding:22px;border-radius:13px;line-height:1.3}
+ .cta small{font-size:13px;font-weight:600;color:#3a2c00;margin-top:3px}
+ .cta-note{flex:1;min-width:200px}
+ .cta-note p{font-size:13.5px;color:var(--dim);margin-bottom:7px}
+ .cta-note a.qr{display:inline-block} .cta-note img{width:104px;height:104px;border:1px solid var(--line);border-radius:9px;background:#fff}
+ .cta-note .url{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#14273b;background:#e9eef3;padding:4px 7px;border-radius:6px;word-break:break-all;display:block;margin-top:8px}
+ h2.sec{font-size:16px;margin:22px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--orange);display:flex;align-items:center;gap:9px}
+ h2.sec .n{background:var(--orange);color:#111;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+ ol,ul{margin:0 0 8px 4px;padding-left:22px} li{margin-bottom:7px;font-size:14px}
+ .zh{color:var(--dim);font-size:12.5px}
+ .req{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+ .pill{font-size:12.5px;padding:5px 11px;border-radius:999px;font-weight:600}
+ .ok{background:#e5f6ec;color:#137a41} .no{background:#fde7e7;color:#a51616}
+ table.sc{width:100%;border-collapse:collapse;margin-top:4px;font-size:13.5px}
+ table.sc th,table.sc td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+ table.sc th{background:#f7f9fb;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+ .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+ .legend span{display:flex;align-items:center;gap:7px} .legend i{width:20px;height:5px;border-radius:3px;display:inline-block}
+ .foot{text-align:center;color:var(--dim);font-size:11.5px;padding:16px 28px;border-top:1px solid var(--line);letter-spacing:.05em}
+ @media print{body{background:#fff;padding:0} .card{box-shadow:none}}
+</style></head><body>
+<div class="card">
+ <div class="hd"><div class="bar"></div><div>
+   <small>InfraOps / DCEO · AWS</small>
+   <h1>Data Center Lineup Model<span>Control Panel Guide · 控制面板指南</span></h1></div></div>
+ <div class="body">
+  <div class="cta-row">
+   <a class="cta" href="https://aridwimojo.github.io/dc-lineup-model/" target="_blank" rel="noopener">&#9654; Open Control Panel<small>開啟控制面板</small></a>
+   <div class="cta-note">
+     <p>Opens in <b>Chrome / Edge</b>, then tap <b>Connect Bluetooth</b>.<br>
+        <span class="zh">用 Chrome / Edge 開啟,再點 Connect Bluetooth。</span></p>
+     <a class="qr" href="https://aridwimojo.github.io/dc-lineup-model/"><img src="data:image/png;base64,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" alt="Control panel QR"></a>
+     <span class="zh">Scan on another device 用另一台裝置掃描</span>
+     <span class="url">https://aridwimojo.github.io/dc-lineup-model/</span>
+   </div>
+  </div>
+
+  <h2 class="sec"><span class="n">1</span>Requirements 需求</h2>
+  <div class="req">
+    <span class="pill ok">&#10004; Laptop / Android + Chrome or Edge</span>
+    <span class="pill ok">&#10004; Model powered ON (ESP32 + LED PSU)</span>
+    <span class="pill no">&#10008; iPhone / iPad / Safari (no Web Bluetooth)</span>
+  </div>
+  <p class="zh">需要:筆電或 Android + Chrome/Edge,且模型已通電。iPhone/iPad/Safari 不支援。</p>
+
+  <h2 class="sec"><span class="n">2</span>How to Connect 如何連線</h2>
+  <ol>
+   <li>Power on the model (ESP32 board + LED power supply).<span class="zh"> 開啟模型電源(ESP32 與 LED 電源)。</span></li>
+   <li>Tap <b>"Open Control Panel"</b> above (or scan its QR on another device).<span class="zh"> 點上方「Open Control Panel」(或用另一台裝置掃描其 QR)。</span></li>
+   <li>Click <b>"Connect Bluetooth"</b> at the top-right.<span class="zh"> 點右上角的「Connect Bluetooth」。</span></li>
+   <li>Choose <b>"DC-Lineup-Model"</b> in the popup and click <b>Pair</b>.<span class="zh"> 在彈出視窗選擇「DC-Lineup-Model」並配對。</span></li>
+   <li>The button turns green <b>"Connected &#10003;"</b> — ready.<span class="zh"> 按鈕變綠色「Connected ✓」即完成。</span></li>
+  </ol>
+
+  <h2 class="sec"><span class="n">3</span>How to Use 如何操作</h2>
+  <table class="sc">
+   <tr><th>Button 按鈕</th><th>What happens 說明</th></tr>
+   <tr><td><b>Normal Operation</b><br><span class="zh">正常運作</span></td>
+       <td>Utility A powers the rack (green flow). Utility B stays hot standby (amber).<span class="zh"> 市電 A 供電(綠色流動),市電 B 熱備援(琥珀色)。</span></td></tr>
+   <tr><td><b>Utility A Lost</b><br><span class="zh">市電 A 中斷</span></td>
+       <td>Utility B catches the load, then Generator A takes over.<span class="zh"> 市電 B 接手,接著發電機 A 接管。</span></td></tr>
+   <tr><td><b>Utility &amp; Generator Lost</b><br><span class="zh">市電與發電機中斷</span></td>
+       <td>B backup &#8594; Gen A &#8594; Gen A fails &#8594; Utility B holds the load.<span class="zh"> B 備援 → 發電機 A → 發電機 A 故障 → 市電 B 維持。</span></td></tr>
+   <tr><td><b>Auto Cycle</b><br><span class="zh">自動循環</span></td>
+       <td>Automatically loops through all scenarios.<span class="zh"> 自動循環播放所有情境。</span></td></tr>
+   <tr><td><b>All Lights Off</b><br><span class="zh">關閉燈光</span></td>
+       <td>Turns off every light on the model.<span class="zh"> 關閉模型所有燈光。</span></td></tr>
+  </table>
+  <div class="legend">
+   <span><i style="background:var(--green)"></i>Active flow 供電中</span>
+   <span><i style="background:var(--amber)"></i>Hot standby 熱備援</span>
+   <span><i style="background:var(--red)"></i>Lost / failed 失電</span>
+  </div>
+
+  <h2 class="sec"><span class="n">4</span>Troubleshooting 疑難排解</h2>
+  <ul>
+   <li>Device not listed? Make sure the model is powered on and you're within a few metres.<span class="zh"> 找不到裝置?確認模型已通電且距離夠近。</span></li>
+   <li>Won't connect? Use Chrome or Edge (not Safari/Firefox), then refresh.<span class="zh"> 無法連線?請用 Chrome/Edge(非 Safari/Firefox)並重新整理。</span></li>
+   <li>To disconnect: close the browser tab, or power-cycle the model.<span class="zh"> 中斷連線:關閉分頁,或重新開關模型電源。</span></li>
+  </ul>
+ </div>
+ <div class="foot">TPE Data Center Engineering Operation · Bluetooth LE control · No WiFi broadcast</div>
+</div>
+</body></html>
