@@ -1,0 +1,280 @@
+
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC Lineup Model</title>
+<style>
+ :root{--orange:#ff9900;--line:#2a3d52;--green:#1f9d55;--red:#db0000;--ink:#e9eef5;--dim:#8fa0b3;
+       --font:"Open Sans","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+ *{box-sizing:border-box;margin:0;font-family:var(--font)}
+ body{background:linear-gradient(160deg,#0b1420,#132131 60%,#0b1420);color:var(--ink);min-height:100vh;padding:20px 16px 32px}
+ .wrap{max-width:620px;margin:auto}
+ .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+ .brand{display:flex;align-items:center;gap:10px}
+ .brand .bar{width:5px;height:34px;background:var(--orange);border-radius:3px}
+ .brand small{display:block;color:var(--dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+ .brand b{font-size:16px;font-weight:700}
+ .lang{display:flex;background:#0c1826;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+ .lang button{background:none;border:none;color:var(--dim);padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
+ .lang button.on{background:var(--orange);color:#111}
+ .rightbar{display:flex;gap:10px;align-items:center}
+ .btbt{background:var(--orange);color:#111;border:none;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+ .btbt.ok{background:var(--green);color:#fff}
+ h1{font-size:23px;line-height:1.25;margin-bottom:6px;font-weight:800}
+ .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+ .diagram-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px;background:#0c1826;margin-bottom:16px}
+ .diagram{min-width:860px;width:100%;display:block}
+ .flowline{stroke:#2b3d52;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 12}
+ .flowline.on{stroke:var(--green);animation:flow .8s linear infinite}
+ .flowline.dead{stroke:var(--red);stroke-dasharray:none;animation:none}
+ .flowline.standby{stroke:#cf9b34;stroke-dasharray:none;animation:none}
+ @keyframes flow{to{stroke-dashoffset:-14}}
+ .node rect,.node polygon{stroke:#0b1420;stroke-width:1.5;transition:opacity .2s}
+ .node text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle}
+ .n-util rect{fill:#17607e}.n-tx polygon{fill:#29a3d4}.n-sb rect{fill:#2e7d32}
+ .n-gen polygon{fill:#e8791e}.n-pdc rect{fill:#d264c0}.n-rack rect{fill:#f5b800}
+ .n-rack text{fill:#0b1420}
+ .node{opacity:.55;transition:opacity .25s}
+ .node.live{opacity:1}
+ .node.live rect,.node.live polygon{stroke:#8affc0;stroke-width:3}
+ .node.standby{opacity:.82}
+ .node.standby rect,.node.standby polygon{stroke:#e0ad3e;stroke-width:2.5}
+ .node.dead{opacity:.28}
+ .node.dead rect,.node.dead polygon{stroke:#ff3b3b;stroke-width:3}
+ @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.18)}50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
+ .status{display:flex;align-items:center;gap:12px;background:#0f1e2e;border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:14px}
+ .dot{width:12px;height:12px;border-radius:50%;background:#4a5a6d;flex:0 0 auto}
+ .dot.g{background:var(--green);box-shadow:0 0 0 4px rgba(31,157,85,.22)}
+ .dot.r{background:var(--red);box-shadow:0 0 0 4px rgba(219,0,0,.22)}
+ .status .lbl{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+ .status .val{font-weight:700;font-size:15px}
+ .card{width:100%;text-align:left;border:1px solid var(--line);background:#0f1e2e;border-radius:14px;
+       padding:14px 16px;margin-bottom:11px;color:var(--ink);cursor:pointer;position:relative;overflow:hidden;
+       transition:transform .06s,border-color .15s,background .15s}
+ .card:active{transform:scale(.985)}
+ .card .edge{position:absolute;left:0;top:0;bottom:0;width:6px}
+ .card.cA .edge{background:var(--green)}.card.cB .edge{background:#e88b00}
+ .card.cC .edge{background:var(--red)}.card.cAuto .edge{background:var(--orange)}.card.cOff .edge{background:#4a5a6d}
+ .card h3{font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+ .card .ico{font-size:17px}
+ .card p{color:var(--dim);font-size:12.5px;line-height:1.45}
+ .card.active{background:#14283b;border-color:var(--orange)}
+ .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:9px;padding:0 4px}
+ .legend span{display:flex;align-items:center;gap:6px}
+ .legend i.lg{width:18px;height:4px;border-radius:2px;display:inline-block;flex:0 0 auto}
+ .legend i.flow{background:var(--green)}.legend i.sby{background:#cf9b34}.legend i.dead{background:var(--red)}
+ .foot{text-align:center;color:var(--dim);font-size:11px;margin-top:18px;letter-spacing:.08em}
+ /* ===== Tablet portrait: diagram fits width, cards stacked ===== */
+ @media (min-width:700px){
+   .wrap{max-width:900px}
+   .diagram{min-width:0}
+   .diagram-wrap{overflow:visible}
+ }
+ /* ===== Tablet landscape (iPad kiosk): two columns, fits one screen ===== */
+ @media (min-width:900px) and (orientation:landscape){
+   body{padding:16px 22px 18px}
+   .wrap{max-width:1280px}
+   h1{font-size:24px;margin-bottom:4px}
+   .sub{margin-bottom:12px}
+   .main{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+   .diagram-col{min-width:0}
+   .diagram-wrap{margin-bottom:0}
+   .control-col{display:flex;flex-direction:column;gap:10px}
+   .status{margin:0}
+   .cards{display:flex;flex-direction:column;gap:10px}
+   .card{margin-bottom:0}
+   .card p{font-size:12px;line-height:1.4}
+   .foot{margin-top:12px}
+ }
+</style></head><body>
+<div class="wrap">
+ <div class="top">
+  <div class="brand"><div class="bar"></div><div>
+    <small>InfraOps / DCEO</small><b data-t="brand">Data Center Lineup Model</b></div></div>
+  <div class="rightbar"><button id="btConnect" class="btbt" onclick="connectBLE()">Connect Bluetooth</button>
+  <div class="lang"><button id="en" onclick="setLang('en')">EN</button><button id="zh" onclick="setLang('zh')">繁中</button></div></div>
+ </div>
+ <h1 data-t="title">Power Scenario Control</h1>
+ <div class="sub" data-t="sub">Tap a scenario. The diagram mirrors the physical model in real time.</div>
+
+ <div class="main">
+  <div class="diagram-col">
+  <div class="diagram-wrap"><svg class="diagram" viewBox="0 0 1030 440">
+   <polyline id="tA1" class="flowline" points="870,112 810,112"/>
+   <polyline id="tA2" class="flowline" points="670,112 594,112"/>
+   <polyline id="tA3" class="flowline" points="490,112 404,112"/>
+   <polyline id="tA4" class="flowline" points="352,66 352,82"/>
+   <polyline id="tA5" class="flowline" points="300,112 230,112"/>
+   <polyline id="tA6" class="flowline" points="150,112 128,112 128,180 110,180"/>
+   <polyline id="tB1" class="flowline" points="870,328 810,328"/>
+   <polyline id="tB2" class="flowline" points="670,328 594,328"/>
+   <polyline id="tB3" class="flowline" points="490,328 404,328"/>
+   <polyline id="tB4" class="flowline" points="352,374 352,358"/>
+   <polyline id="tB5" class="flowline" points="300,328 230,328"/>
+   <polyline id="tB6" class="flowline" points="150,328 128,328 128,260 110,260"/>
+   <g class="node n-rack" id="nRacks"><rect x="30" y="150" width="80" height="140" rx="8"/><text x="70" y="225" data-t="nRack">Racks</text></g>
+   <g class="node n-pdc" id="nPDCA"><rect x="150" y="86" width="80" height="52" rx="8"/><text x="190" y="117" data-t="nPDC">PDC</text></g>
+   <g class="node n-sb" id="nSBlA"><rect x="300" y="82" width="104" height="60" rx="8"/><text x="352" y="117" data-t="nSB">Switch board</text></g>
+   <g class="node n-sb" id="nSBrA"><rect x="490" y="82" width="104" height="60" rx="8"/><text x="542" y="117" data-t="nSG">Switchgear</text></g>
+   <g class="node n-tx" id="nTxA"><polygon points="670,88 810,88 795,136 685,136"/><text x="740" y="117" data-t="nTxA">Transformer A</text></g>
+   <g class="node n-util" id="nUtilA"><rect x="870" y="86" width="130" height="52" rx="8"/><text x="935" y="117" data-t="nUtilA">Utility A</text></g>
+   <g class="node n-gen" id="nGenA"><polygon points="300,40 320,14 384,14 404,40 384,66 320,66"/><text x="352" y="45" data-t="nGenA">Generator A</text></g>
+   <g class="node n-pdc" id="nPDCB"><rect x="150" y="302" width="80" height="52" rx="8"/><text x="190" y="333" data-t="nPDC">PDC</text></g>
+   <g class="node n-sb" id="nSBlB"><rect x="300" y="298" width="104" height="60" rx="8"/><text x="352" y="333" data-t="nSB">Switch board</text></g>
+   <g class="node n-sb" id="nSBrB"><rect x="490" y="298" width="104" height="60" rx="8"/><text x="542" y="333" data-t="nSG">Switchgear</text></g>
+   <g class="node n-tx" id="nTxB"><polygon points="670,304 810,304 795,352 685,352"/><text x="740" y="333" data-t="nTxB">Transformer B</text></g>
+   <g class="node n-util" id="nUtilB"><rect x="870" y="302" width="130" height="52" rx="8"/><text x="935" y="333" data-t="nUtilB">Utility B</text></g>
+   <g class="node n-gen" id="nGenB"><polygon points="300,400 320,374 384,374 404,400 384,426 320,426"/><text x="352" y="405" data-t="nGenB">Generator B</text></g>
+ </svg></div>
+  <div class="legend">
+    <span><i class="lg flow"></i><span data-t="lgFlow">Active flow</span></span>
+    <span><i class="lg sby"></i><span data-t="lgSby">Hot standby (energized)</span></span>
+    <span><i class="lg dead"></i><span data-t="lgDead">Lost / failed</span></span>
+  </div>
+  </div>
+  <div class="control-col">
+ <div class="status"><div id="dot" class="dot"></div>
+   <div><div class="lbl" data-t="status">Status</div><div id="val" class="val" data-t="idle">Idle</div></div></div>
+
+ <div class="cards">
+ <button id="bA" class="card cA" onclick="cmd('/a')"><span class="edge"></span>
+   <h3><span class="ico">🟢</span><span data-t="bA">Normal Operation</span></h3>
+   <p data-t="bAd">Utility A powers the rack normally.</p></button>
+ <button id="bB" class="card cB" onclick="cmd('/b')"><span class="edge"></span>
+   <h3><span class="ico">🟠</span><span data-t="bB">Utility A Lost</span></h3>
+   <p data-t="bBd">Utility A fails. Utility B catches the load, then Generator A takes over.</p></button>
+ <button id="bC" class="card cC" onclick="cmd('/c')"><span class="edge"></span>
+   <h3><span class="ico">🔴</span><span data-t="bC">Utility &amp; Generator Lost</span></h3>
+   <p data-t="bCd">Utility A fails, generator runs, then generator also fails — Utility B (catcher) holds the load.</p></button>
+ <button id="bAuto" class="card cAuto" onclick="cmd('/auto')"><span class="edge"></span>
+   <h3><span class="ico">🔁</span><span data-t="bAuto">Auto Cycle</span></h3>
+   <p data-t="bAutod">Automatically loop through all scenarios (A → B → C).</p></button>
+ <button id="bOff" class="card cOff" onclick="cmd('/off')"><span class="edge"></span>
+   <h3><span class="ico">⚪</span><span data-t="bOff">All Lights Off</span></h3>
+   <p data-t="bOffd">Turn off all lights on the model.</p></button>
+ </div>
+  </div>
+ </div>
+
+ <div class="foot" data-t="foot">TPE Data Center Engineering Operation · AWS Summit 2026</div>
+</div>
+<script>
+const T={
+ en:{brand:"Data Center Lineup Model",title:"Power Scenario Control",
+   sub:"Tap a scenario. The diagram mirrors the physical model in real time.",
+   status:"Status",idle:"Idle",normal:"Normal — Utility A live · Utility B hot standby",backup:"Utility A lost — Utility B carrying load",
+   genA:"Generator A supplying · Utility B hot standby",genAFail:"Gen A failed — Utility B holds load",
+   lgFlow:"Active flow",lgSby:"Hot standby (energized)",lgDead:"Lost / failed",btConn:"Connect Bluetooth",
+   nRack:"Racks",nUtilA:"Utility A",nGenA:"Generator A",nUtilB:"Utility B",nGenB:"Generator B",nTxA:"Transformer A",nTxB:"Transformer B",nSB:"Switch board",nSG:"Switchgear",nPDC:"PDC",
+   bA:"Normal Operation",bAd:"Utility A powers the rack normally.",
+   bB:"Utility A Lost",bBd:"Utility A fails. Utility B catches the load, then Generator A takes over.",
+   bC:"Utility & Generator Lost",bCd:"Utility A fails, generator runs, then generator also fails — Utility B (catcher) holds the load.",
+   bAuto:"Auto Cycle",bAutod:"Automatically loop through all scenarios (A → B → C).",
+   bOff:"All Lights Off",bOffd:"Turn off all lights on the model.",
+   foot:"TPE Data Center Engineering Operation · AWS Summit 2026"},
+ zh:{brand:"資料中心電力線路模型",title:"供電情境控制",
+   sub:"點選情境,螢幕上的圖會即時對應實體模型的燈號。",
+   status:"狀態",idle:"待機",normal:"正常 — 市電 A 供電 · 市電 B 熱備援",backup:"市電 A 中斷 — 市電 B 承載",
+   genA:"發電機 A 供電中 · 市電 B 熱備援",genAFail:"發電機 A 故障 — 由市電 B 維持",
+   lgFlow:"供電中",lgSby:"熱備援(帶電)",lgDead:"失電/故障",btConn:"連線 Bluetooth",
+   nRack:"機櫃",nUtilA:"市電 A",nGenA:"發電機 A",nUtilB:"市電 B",nGenB:"發電機 B",nTxA:"變壓器 A",nTxB:"變壓器 B",nSB:"開關盤",nSG:"開關設備",nPDC:"PDC",
+   bA:"正常運作",bAd:"市電 A 正常供電給機櫃。",
+   bB:"市電 A 中斷",bBd:"市電 A 故障。市電 B 先接手負載,接著發電機 A 啟動接管。",
+   bC:"市電與發電機中斷",bCd:"市電 A 故障,發電機啟動,接著發電機也故障 — 由市電 B(catcher)維持負載。",
+   bAuto:"自動循環",bAutod:"自動循環播放所有情境(A → B → C)。",
+   bOff:"關閉所有燈光",bOffd:"關閉模型上的所有燈光。",
+   foot:"TPE 資料中心工程維運 · AWS Summit 2026"}
+};
+let lang=localStorage.getItem('lang')||'en';
+let curScene='idle';
+function render(){
+ document.documentElement.lang=lang==='zh'?'zh-TW':'en';
+ document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T[lang][e.dataset.t]||e.textContent;});
+ document.getElementById('val').textContent=T[lang][curScene]||T[lang].idle;
+ document.getElementById('en').classList.toggle('on',lang==='en');
+ document.getElementById('zh').classList.toggle('on',lang==='zh');
+ if(typeof refreshConn==='function')refreshConn();
+}
+function setLang(l){lang=l;localStorage.setItem('lang',l);render();}
+
+const LINES=['tA1','tA2','tA3','tA4','tA5','tA6','tB1','tB2','tB3','tB4','tB5','tB6'];
+const NODES=['nUtilA','nTxA','nSBrA','nSBlA','nGenA','nPDCA','nUtilB','nTxB','nSBrB','nSBlB','nGenB','nPDCB','nRacks'];
+function reset(){LINES.forEach(i=>{const e=document.getElementById(i);e.classList.remove('on','dead','standby');});
+ NODES.forEach(i=>{const e=document.getElementById(i);e.classList.remove('live','dead','standby');});}
+function on(a){a.forEach(i=>document.getElementById(i).classList.add('on'));}
+function offLine(a){a.forEach(i=>document.getElementById(i).classList.add('dead'));}
+function live(a){a.forEach(i=>document.getElementById(i).classList.add('live'));}
+function dead(a){a.forEach(i=>document.getElementById(i).classList.add('dead'));}
+function sby(a){a.forEach(i=>document.getElementById(i).classList.add('standby'));}
+// Utility B is HOT STANDBY: always energized. standby(no flow) when A-side carries load; flow when B carries load.
+const B_LINES=['tB1','tB2','tB3','tB5','tB6'];
+const B_NODES=['nUtilB','nTxB','nSBrB','nSBlB','nPDCB'];
+function applyScene(s){
+ reset();
+ if(s==='normal'){
+   on(['tA1','tA2','tA3','tA5','tA6']);
+   live(['nUtilA','nTxA','nSBrA','nSBlA','nPDCA','nRacks']);
+   sby(B_LINES);sby(B_NODES);
+ } else if(s==='backup'){
+   offLine(['tA1','tA2','tA3','tA5','tA6']);dead(['nUtilA','nTxA','nSBrA','nSBlA','nPDCA']);
+   on(B_LINES);live(B_NODES.concat(['nRacks']));
+ } else if(s==='genA'){
+   offLine(['tA1','tA2']);dead(['nUtilA','nTxA']);
+   on(['tA4','tA5','tA6']);live(['nGenA','nSBlA','nPDCA','nRacks']);
+   sby(B_LINES);sby(B_NODES);
+ } else if(s==='genAFail'){
+   offLine(['tA1','tA2','tA3','tA4','tA5','tA6']);dead(['nUtilA','nTxA','nSBrA','nSBlA','nPDCA','nGenA']);
+   on(B_LINES);live(B_NODES.concat(['nRacks']));
+ }
+}
+function sceneOf(m,p){
+ if(m==='A')return'normal';
+ if(m==='B')return p<1?'backup':'genA';
+ if(m==='C')return p<1?'backup':(p<2?'genA':'genAFail');
+ return'off';
+}
+function highlight(btn){['bA','bB','bC','bAuto','bOff'].forEach(id=>document.getElementById(id).classList.remove('active'));
+ const el=document.getElementById(btn);if(el)el.classList.add('active');}
+function applyState(m,p,a){
+ const active = a==='1'?'bAuto':(m==='OFF'?'bOff':('b'+m));
+ highlight(active);
+ const sc=sceneOf(m,p);
+ if(sc!==curScene){ if(sc==='off')reset(); else applyScene(sc); curScene=(sc==='off'?'idle':sc);
+   document.getElementById('val').textContent=T[lang][curScene]||T[lang].idle;
+   document.getElementById('dot').className='dot'+(sc==='normal'?' g':(sc==='off'?'':' r')); }
+}
+/* ===== WEB BLUETOOTH (laptop Chrome/Edge) ===== */
+const BLE_SVC='6e5d0001-b5a3-f393-e0a9-e50e24dcca9e';
+const BLE_CMD='6e5d0002-b5a3-f393-e0a9-e50e24dcca9e';
+const BLE_STA='6e5d0003-b5a3-f393-e0a9-e50e24dcca9e';
+let cmdChar=null, staChar=null, bleDev=null, bleOn=false;
+function refreshConn(){
+  const b=document.getElementById('btConnect'); if(!b)return;
+  if(bleOn){ b.textContent=(lang==='zh'?'已連線 ✓':'Connected ✓'); b.classList.add('ok'); }
+  else { b.textContent=T[lang].btConn; b.classList.remove('ok'); }
+}
+function onState(v){ const x=v.split(','); applyState(x[0],parseInt(x[1]),x[2]); }
+async function connectBLE(){
+  if(!navigator.bluetooth){ alert('This browser does not support Web Bluetooth.\nUse Google Chrome or Microsoft Edge on a laptop.'); return; }
+  try{
+    bleDev=await navigator.bluetooth.requestDevice({filters:[{name:'DC-Lineup-Model'}],optionalServices:[BLE_SVC]});
+    bleDev.addEventListener('gattserverdisconnected',()=>{bleOn=false;cmdChar=null;staChar=null;refreshConn();});
+    const g=await bleDev.gatt.connect();
+    const s=await g.getPrimaryService(BLE_SVC);
+    cmdChar=await s.getCharacteristic(BLE_CMD);
+    staChar=await s.getCharacteristic(BLE_STA);
+    await staChar.startNotifications();
+    staChar.addEventListener('characteristicvaluechanged',e=>onState(new TextDecoder().decode(e.target.value)));
+    onState(new TextDecoder().decode(await staChar.readValue()));
+    bleOn=true; refreshConn();
+  }catch(err){ const m=''+err; if(m.indexOf('cancel')<0 && m.indexOf('User')<0) alert('Connection failed: '+m); }
+}
+async function cmd(path){
+  if(!cmdChar){ connectBLE(); return; }
+  const map={'/a':'A','/b':'B','/c':'C','/auto':'AUTO','/off':'OFF'}, c=map[path];
+  if(!c)return;
+  try{ await cmdChar.writeValue(new TextEncoder().encode(c)); }
+  catch(e){ alert('Failed to send command: '+e); }
+}
+render(); refreshConn();
+</script>
+</body></html>
